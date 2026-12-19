@@ -22,6 +22,13 @@ final class AppModel: ObservableObject {
             if oldValue.verboseLoggingEnabled != profile.verboseLoggingEnabled {
                 applyLoggingPreference()
             }
+            if oldValue.deferBackgroundLogin && !profile.deferBackgroundLogin {
+                if case .presenting = loginState, webLoginController?.mode == .silent {
+                    presentWebLogin()
+                } else {
+                    presentDeferredWebLoginIfNeeded()
+                }
+            }
         }
     }
 
@@ -1007,8 +1014,8 @@ final class AppModel: ObservableObject {
         set { UserDefaults.standard.set(newValue, forKey: Self.hasCompletedWebLoginKey) }
     }
 
-    /// - Parameter allowSilent: try the SSO flow without a window first and
-    ///   show the login window only if the portal waits for the user.
+    /// - Parameter allowSilent: allow an SSO attempt without a window when
+    ///   background sign-in deferral is enabled and the user has signed in before.
     func startWebLogin(using method: ATRAuthMethod? = nil, allowSilent: Bool = false) {
         guard isLoginConfigurationReady else {
             loginState = .failed(message: NulConnectLocalization.text("Enter the server address in Settings first"))
@@ -1040,11 +1047,8 @@ final class AppModel: ObservableObject {
                 let session = try await authEngine.resolveWebLoginSession(for: targetMethod, deviceID: deviceID)
                 await MainActor.run {
                     self.availableLoginMethods = methods
-                    self.loginState = .presenting(methodName: targetMethod.authName.isEmpty ? targetMethod.authType : targetMethod.authName)
                     self.lastPersistenceErrorMessage = nil
-                    let silent = allowSilent && self.hasCompletedWebLogin
-                    print("[NulConnect][Login] open web session title='\(session.title)' silent=\(silent) startURL='\(loggableURL(session.startURL))'")
-                    self.beginWebLogin(session: session, silent: silent)
+                    self.beginWebLogin(session: session, allowSilent: allowSilent && self.hasCompletedWebLogin)
                 }
             } catch {
                 await MainActor.run {
@@ -1056,8 +1060,11 @@ final class AppModel: ObservableObject {
         }
     }
 
-    private func beginWebLogin(session: NulConnectWebLoginSession, silent: Bool) {
+    func beginWebLogin(session: NulConnectWebLoginSession, allowSilent: Bool) {
+        let silent = allowSilent && profile.deferBackgroundLogin
+        print("[NulConnect][Login] open web session title='\(session.title)' silent=\(silent) startURL='\(loggableURL(session.startURL))'")
         discardWebLoginController()
+        loginState = .presenting(methodName: session.title)
         let controller = NulConnectWebLoginController(session: session, mode: silent ? .silent : .interactive)
         controller.onCaptured = { [weak self] url in
             self?.completeWebLogin(with: url)
@@ -1083,7 +1090,7 @@ final class AppModel: ObservableObject {
         controller.becomeInteractive()
         let userIsWaiting = NSApp.isActive
             || lastUserActionAt.map { Date().timeIntervalSince($0) < 60 } == true
-        if userIsWaiting || !runtimeProfile.notificationsEnabled {
+        if userIsWaiting || !profile.notificationsEnabled || !profile.deferBackgroundLogin {
             webLoginPresentationDeferred = false
             bannerMessage = NulConnectLocalization.format("Opened %1$@", [String(describing: controller.session.title)])
             webLoginWindowRequest = UUID()

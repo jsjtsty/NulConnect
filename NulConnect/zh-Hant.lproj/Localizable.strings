@@ -279,3 +279,5 @@
 "Record Diagnostic Logs" = "記錄診斷日誌";
 "Open Log Folder" = "打開日誌資料夾";
 "Show the folder that contains the log files." = "在 Finder 中顯示日誌檔案所在的資料夾。";
+
+"Defer Background Sign-In" = "延後顯示背景登入視窗";

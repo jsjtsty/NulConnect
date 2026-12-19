@@ -279,3 +279,5 @@
 "Record Diagnostic Logs" = "診断ログを記録";
 "Open Log Folder" = "ログフォルダを開く";
 "Show the folder that contains the log files." = "ログファイルがあるフォルダを表示します。";
+
+"Defer Background Sign-In" = "バックグラウンドのログイン表示を延期";

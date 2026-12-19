@@ -20,6 +20,7 @@ struct NulConnectTests {
         profile.loginDomain = "hit.example.com"
         profile.routeMode = .tun
         profile.useSystemProxy = false
+        profile.deferBackgroundLogin = true
 
         try store.save(profile)
         let loaded = try store.load()
@@ -31,7 +32,7 @@ struct NulConnectTests {
         var legacy = try JSONSerialization.jsonObject(
             with: JSONEncoder().encode(NulConnectProfile.default)
         ) as! [String: Any]
-        for key in ["systemProxyMode", "pacToken", "autoConnectOnLaunch", "notificationsEnabled"] {
+        for key in ["systemProxyMode", "pacToken", "autoConnectOnLaunch", "notificationsEnabled", "deferBackgroundLogin"] {
             legacy.removeValue(forKey: key)
         }
         let data = try JSONSerialization.data(withJSONObject: legacy)
@@ -40,6 +41,7 @@ struct NulConnectTests {
         #expect(profile.systemProxyMode == .all)
         #expect(profile.autoConnectOnLaunch == false)
         #expect(profile.notificationsEnabled == true)
+        #expect(profile.deferBackgroundLogin == false)
         #expect(profile.pacToken.count == 32)
         #expect(profile.pacToken.allSatisfy { $0.isHexDigit })
     }

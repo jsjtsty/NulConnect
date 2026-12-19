@@ -279,3 +279,5 @@
 "Record Diagnostic Logs" = "Diagnoseprotokoll aufzeichnen";
 "Open Log Folder" = "Protokollordner öffnen";
 "Show the folder that contains the log files." = "Zeigt den Ordner mit den Protokolldateien an.";
+
+"Defer Background Sign-In" = "Anmeldung im Hintergrund zurückstellen";

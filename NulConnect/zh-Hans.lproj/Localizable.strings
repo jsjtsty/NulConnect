@@ -279,3 +279,5 @@
 "Record Diagnostic Logs" = "记录诊断日志";
 "Open Log Folder" = "打开日志文件夹";
 "Show the folder that contains the log files." = "在访达中显示日志文件所在的文件夹。";
+
+"Defer Background Sign-In" = "延后显示后台登录窗口";

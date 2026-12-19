@@ -66,6 +66,37 @@ struct WebLoginControllerTests {
         case needsInteraction(String)
     }
 
+    @Test(arguments: [false, true])
+    func connectionSignInHonorsBackgroundDeferral(deferBackgroundLogin: Bool) throws {
+        let portal = try FakePortal()
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let profileStore = try ProfileStore(baseDirectory: root)
+        var profile = NulConnectProfile.default
+        profile.deferBackgroundLogin = deferBackgroundLogin
+        let model = AppModel(
+            profileStore: profileStore,
+            sessionVault: try SessionVault(baseDirectory: root),
+            resourceStore: try ResourceSnapshotStore(baseDirectory: root),
+            profile: profile
+        )
+        defer { model.cancelWebLogin() }
+
+        model.beginWebLogin(session: session(path: "/idle", port: portal.port), allowSilent: true)
+        let controller = try #require(model.webLoginController)
+
+        if deferBackgroundLogin {
+            #expect(controller.mode == .silent)
+            #expect(model.webLoginWindowRequest == nil)
+
+            model.replaceProfile { $0.deferBackgroundLogin = false }
+
+            #expect(model.webLoginController === controller)
+        }
+        #expect(controller.mode == .interactive)
+        #expect(model.webLoginWindowRequest != nil)
+        withExtendedLifetime(portal) {}
+    }
+
     private func run(path: String, silentTimeout: Duration = .seconds(3)) async throws -> Outcome {
         let portal = try FakePortal()
         let controller = NulConnectWebLoginController(

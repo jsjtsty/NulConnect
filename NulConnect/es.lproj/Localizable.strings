@@ -279,3 +279,5 @@
 "Record Diagnostic Logs" = "Registrar registros de diagnóstico";
 "Open Log Folder" = "Abrir carpeta de registros";
 "Show the folder that contains the log files." = "Muestra la carpeta que contiene los archivos de registro.";
+
+"Defer Background Sign-In" = "Posponer el inicio de sesión en segundo plano";

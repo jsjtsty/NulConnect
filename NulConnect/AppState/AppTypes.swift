@@ -132,6 +132,7 @@ struct NulConnectProfile: Codable, Sendable, Equatable {
     var pacToken: String = NulConnectProfile.makePACToken()
     var autoConnectOnLaunch: Bool = false
     var notificationsEnabled: Bool = true
+    var deferBackgroundLogin: Bool = false
     var verboseLoggingEnabled: Bool = false
 
     static func makePACToken() -> String {
@@ -175,6 +176,7 @@ struct NulConnectProfile: Codable, Sendable, Equatable {
         case pacToken
         case autoConnectOnLaunch
         case notificationsEnabled
+        case deferBackgroundLogin
         case verboseLoggingEnabled
     }
 
@@ -236,6 +238,7 @@ struct NulConnectProfile: Codable, Sendable, Equatable {
         }
         self.autoConnectOnLaunch = try container.decodeIfPresent(Bool.self, forKey: .autoConnectOnLaunch) ?? false
         self.notificationsEnabled = try container.decodeIfPresent(Bool.self, forKey: .notificationsEnabled) ?? true
+        self.deferBackgroundLogin = try container.decodeIfPresent(Bool.self, forKey: .deferBackgroundLogin) ?? false
         self.verboseLoggingEnabled = try container.decodeIfPresent(Bool.self, forKey: .verboseLoggingEnabled) ?? false
     }
 

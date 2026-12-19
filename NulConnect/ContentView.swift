@@ -507,6 +507,10 @@ struct NulConnectSettingsView: View {
                     get: { model.profile.notificationsEnabled },
                     set: { newValue in model.replaceProfile { $0.notificationsEnabled = newValue } }
                 ))
+                Toggle(NulConnectLocalization.text("Defer Background Sign-In"), isOn: Binding(
+                    get: { model.profile.deferBackgroundLogin },
+                    set: { newValue in model.replaceProfile { $0.deferBackgroundLogin = newValue } }
+                ))
             }
 
             Section(NulConnectLocalization.text("Diagnostics")) {
